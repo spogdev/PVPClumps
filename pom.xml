@@ -46,6 +46,11 @@
                             <pattern>org.bstats</pattern>
                             <shadedPattern>dev.spog.pvpClumps</shadedPattern>
                         </relocation>
+                        <!-- Own copy, so another plugin shading a different SpogStats version cannot clash. -->
+                        <relocation>
+                            <pattern>dev.spog.stats</pattern>
+                            <shadedPattern>dev.spog.pvpClumps.spogstats</shadedPattern>
+                        </relocation>
                     </relocations>
                 </configuration>
             </plugin>
@@ -63,6 +68,10 @@
             <id>papermc-repo</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
+        <repository>
+            <id>spog-repo</id>
+            <url>https://repo.spog.dev/releases</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -76,6 +85,12 @@
             <groupId>org.bstats</groupId>
             <artifactId>bstats-bukkit</artifactId>
             <version>3.2.1</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.spog</groupId>
+            <artifactId>spogstats</artifactId>
+            <version>1.0.0</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
