@@ -8,6 +8,7 @@ import org.bstats.charts.SimplePie;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntitySpawnEvent;
@@ -48,7 +49,6 @@ public final class ClumpsPlugin extends JavaPlugin implements Listener {
         orb.setExperience(total);
     }
 
-    /** Reports to the SpogStats dashboard; false if the dashboard has blocked this server's IP. */
     private boolean initSpogStats() {
         stats = SpogStats.plugin("pvpclumps")
                 .attr("pluginVersion", getPluginMeta().getVersion())
@@ -57,16 +57,26 @@ public final class ClumpsPlugin extends JavaPlugin implements Listener {
                 .attr("onlineMode", String.valueOf(Bukkit.getOnlineMode()))
                 .port(Bukkit.getPort())
                 .players(() -> Bukkit.getOnlinePlayers().stream()
+                        .filter(ClumpsPlugin::isRealPlayer)
                         .map(p -> new PlayerRef(p.getUniqueId(), p.getName()))
                         .toList())
                 .mainThread(r -> Bukkit.getScheduler().runTask(this, r))
                 .cacheFile(getDataFolder().toPath().resolve("spogstats.json"))
                 .onBlocked(() -> {
-                    getLogger().warning("This server's address was blocked; disabling PVPClumps.");
+                    getLogger().warning("This server's address has been blocked disabling PVPClumps");
                     Bukkit.getPluginManager().disablePlugin(this);
                 })
                 .start();
         return stats.allowed();
+    }
+
+    /**
+     * False for fake players and NPCs that other plugins put in the online list, often with a real
+     * account's profile for its skin. Citizens-style NPCs carry "NPC" metadata, and a fake player
+     * has no live network connection behind it.
+     */
+    private static boolean isRealPlayer(Player p) {
+        return !p.hasMetadata("NPC") && p.isConnected() && p.getAddress() != null;
     }
 
     public void initBstats() {
